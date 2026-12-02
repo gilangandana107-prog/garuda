@@ -1,0 +1,21 @@
+[package]
+name = "wing"
+version = "0.1.0"
+edition = "2021"
+description = "Wing — bahasa skrip kecil untuk Garuda"
+license = "MIT"
+
+[lib]
+name = "wing"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wing"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

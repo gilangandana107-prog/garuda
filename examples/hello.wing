@@ -1,0 +1,16 @@
+// Program contoh Garuda (Wing).
+
+let counter = 0;
+
+fn view() {
+    return column([
+        text("Selamat datang di Garuda"),
+        text("Pencacah: " + str(counter)),
+        button("Tambah", fn() {
+            counter = counter + 1;
+            print("counter = " + str(counter));
+        }),
+    ]);
+}
+
+print("Garuda Wing siap.");

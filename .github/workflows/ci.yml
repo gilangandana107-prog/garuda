@@ -1,0 +1,57 @@
+name: Garuda CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Uji mesin Wing (murni Rust, cepat) — dua OS agar portabel.
+  engine:
+    name: Engine tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build (debug)
+        run: cargo build --verbose
+      - name: Test
+        run: cargo test --verbose
+      - name: Jalankan contoh
+        shell: bash
+        run: cargo run -- run examples/hello.wing
+
+  # Bangun .so Android untuk host Garuda (aarch64 + armv7).
+  # Wajib karena PC tanpa NDK; runner GitHub menyediakan SDK+NDK.
+  android-lib:
+    name: Android .so (arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: NDK
+        uses: android-actions/setup-android@v3
+      - name: cargo-ndk
+        run: cargo install cargo-ndk
+      - name: Bangun .so
+        run: cargo ndk -t arm64-v8a -o jniLibs build --release
+      - name: Unggah artefak .so
+        uses: actions/upload-artifact@v4
+        with:
+          name: wing-arm64
+          path: jniLibs/arm64-v8a/libwing.so

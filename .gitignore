@@ -1,0 +1,11 @@
+# build
+/target
+/jniLibs
+
+# Rust
+Cargo.lock
+
+# editor
+.idea/
+.vscode/
+*.iml
