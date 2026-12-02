@@ -5,7 +5,7 @@ let counter = 0;
 
 fn view() {
     return column([
-        text("Garuda"),
+        text("Garuda v2 - diubah tanpa build!"),
         text("Pencacah: " + str(counter)),
         row([
             button("-", fn() { counter = counter - 1; }),
