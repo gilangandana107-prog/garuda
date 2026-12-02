@@ -106,4 +106,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: garuda-apk
-          path: garuda/target/debug/apk/*.apk
+          path: target/debug/apk/*.apk
