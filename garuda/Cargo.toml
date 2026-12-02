@@ -7,8 +7,17 @@ license = "MIT"
 
 [lib]
 name = "garuda"
-# `cdylib` -> libgaruda.so untuk APK Android; `lib` untuk `main.rs` desktop.
+# `cdylib` -> libgaruda.so untuk APK Android; `lib` untuk dipakai example desktop.
 crate-type = ["lib", "cdylib"]
+
+# Example desktop hanya dibangun saat fitur `desktop` aktif, sehingga `cargo apk`
+# (yang membidik lib) tidak salah memilih target.
+[features]
+desktop = []
+
+[[example]]
+name = "desktop"
+required-features = ["desktop"]
 
 [dependencies]
 wing = { path = ".." }

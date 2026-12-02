@@ -101,7 +101,7 @@ jobs:
       - name: cargo-apk
         run: cargo install cargo-apk
       - name: Bangun APK
-        run: cd garuda && cargo apk build --target aarch64-linux-android
+        run: cd garuda && cargo apk build --lib --target aarch64-linux-android
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
