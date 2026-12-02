@@ -1,9 +1,11 @@
-//! Titik masuk host Garuda (desktop). Di Android, entry point `android_main`
-//! disediakan oleh `android-activity` — lihat catatan di `Cargo.toml`.
+//! Titik masuk host Garuda (desktop): `cargo run -p garuda --example desktop`.
+//! Di Android, entry point `android_main` ada di `src/lib.rs`.
+//!
+//! Catatan: `OWNER`/`REPO`/`SCRIPT_PATH` sengaja diduplikasi dari `android_app`
+//! agar contoh ini tetap ringkas.
 
 use garuda::GarudaApp;
 
-/// Pemilik repo sumber skrip; ganti sesuai akunmu.
 const OWNER: &str = "gilangandana107-prog";
 const REPO: &str = "garuda";
 const SCRIPT_PATH: &str = "app/main.wing";
