@@ -70,7 +70,7 @@ jobs:
       - name: cargo-ndk
         run: cargo install cargo-ndk
       - name: Bangun .so
-        run: cargo ndk -t arm64-v8a -o jniLibs build --release
+        run: cargo ndk -t arm64-v8a -o jniLibs build --release -p wing
       - name: Unggah artefak .so
         uses: actions/upload-artifact@v4
         with:
