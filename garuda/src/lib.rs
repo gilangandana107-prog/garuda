@@ -5,6 +5,7 @@
 //! crate `wing`, jadi mengubah program `.wing` tidak menyentuh berkas ini.
 
 use eframe::egui;
+use std::sync::mpsc::{channel, Receiver};
 use wing::{Engine, Node, Value};
 
 /// Status aplikasi Garuda.
@@ -14,6 +15,14 @@ pub struct GarudaApp {
     /// Aksi tombol yang menunggu dijalankan sebelum frame berikutnya.
     pending: Vec<Value>,
     error: Option<String>,
+    /// Sumber skrip remote untuk disegarkan (jika ada).
+    remote_url: Option<String>,
+    /// Sumber skrip lokal sebagai cadangan.
+    local_src: String,
+    /// Penerima hasil pengambilan skrip di latar belakang.
+    fetch_rx: Option<Receiver<(String, bool)>>,
+    /// Tombol "Segarkan": ambil ulang skrip dari remote.
+    refresh: bool,
 }
 
 impl GarudaApp {
@@ -25,7 +34,61 @@ impl GarudaApp {
             Err(e) => Some(e.to_string()),
         };
         let tree = if error.is_none() { engine.view().ok() } else { None };
-        GarudaApp { engine, tree, pending: Vec::new(), error }
+        GarudaApp {
+            engine,
+            tree,
+            pending: Vec::new(),
+            error,
+            remote_url: None,
+            local_src: src.to_string(),
+            fetch_rx: None,
+            refresh: false,
+        }
+    }
+
+    /// Bangun host dengan pengambilan skrip remote di latar belakang.
+    pub fn with_remote(src: &str, remote_url: String) -> GarudaApp {
+        let mut app = GarudaApp::from_source(src);
+        app.remote_url = Some(remote_url);
+        app.spawn_fetch();
+        app
+    }
+
+    /// Mulai pengambilan skrip di latar belakang; hasil lewat channel.
+    fn spawn_fetch(&mut self) {
+        let Some(url) = self.remote_url.clone() else { return };
+        let (tx, rx) = channel();
+        let fallback = self.local_src.clone();
+        std::thread::spawn(move || {
+            let fetch = |u: &str| -> Result<String, String> {
+                ureq::get(u)
+                    .timeout(std::time::Duration::from_secs(15))
+                    .call()
+                    .map_err(|e| e.to_string())?
+                    .into_string()
+                    .map_err(|e| e.to_string())
+            };
+            let _ = tx.send(garuda_core::load_script(&url, fetch, &fallback));
+        });
+        self.fetch_rx = Some(rx);
+    }
+
+    /// Bila hasil fetch sudah tiba, jalankan skrip baru dan bangun ulang UI.
+    fn poll_fetch(&mut self) {
+        let Some(rx) = &self.fetch_rx else { return };
+        let Ok((src, _remote)) = rx.try_recv() else { return };
+        self.fetch_rx = None;
+        self.local_src = src.clone();
+        let mut engine = Engine::new();
+        match engine.run(&src) {
+            Ok(()) => {
+                self.error = None;
+                self.tree = engine.view().ok();
+                self.engine = engine;
+                self.pending.clear();
+            }
+            Err(e) => self.error = Some(e.to_string()),
+        }
     }
 
     /// Baca skrip dari berkas; kembalikan host dengan pesan galat bila gagal.
@@ -37,6 +100,10 @@ impl GarudaApp {
                 tree: None,
                 pending: Vec::new(),
                 error: Some(format!("tak bisa baca {path}: {e}")),
+                remote_url: None,
+                local_src: String::new(),
+                fetch_rx: None,
+                refresh: false,
             },
         }
     }
@@ -96,10 +163,22 @@ impl GarudaApp {
 
 impl eframe::App for GarudaApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll_fetch();
         if !self.pending.is_empty() {
             self.flush_actions();
         }
         egui::CentralPanel::default().show(ctx, |ui| {
+            if self.remote_url.is_some() {
+                ui.horizontal(|ui| {
+                    if ui.button("Segarkan skrip").clicked() {
+                        self.refresh = true;
+                    }
+                    if self.fetch_rx.is_some() {
+                        ui.spinner();
+                    }
+                });
+                ui.separator();
+            }
             if let Some(err) = &self.error {
                 ui.colored_label(egui::Color32::LIGHT_RED, err);
                 return;
@@ -111,5 +190,9 @@ impl eframe::App for GarudaApp {
                 ui.label("(skrip tanpa view())");
             }
         });
+        if self.refresh {
+            self.refresh = false;
+            self.spawn_fetch();
+        }
     }
 }

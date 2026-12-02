@@ -73,3 +73,18 @@ fn parts(v: &str) -> Vec<u64> {
         .map(|s| s.parse::<u64>().unwrap_or(0))
         .collect()
 }
+
+/// Ambil sumber skrip: coba `url` lewat `fetch`; bila gagal, pakai `fallback`
+/// (skrip lokal yang menyertai APK). Mengembalikan `(sumber, dari_remote)`.
+///
+/// `fetch` disuntikkan sebagai closure agar logika ini bisa diuji tanpa jaringan.
+pub fn load_script(
+    url: &str,
+    fetch: impl FnOnce(&str) -> Result<String, String>,
+    fallback: &str,
+) -> (String, bool) {
+    match fetch(url) {
+        Ok(src) if !src.trim().is_empty() => (src, true),
+        _ => (fallback.to_string(), false),
+    }
+}

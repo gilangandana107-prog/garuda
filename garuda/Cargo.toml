@@ -7,8 +7,10 @@ license = "MIT"
 
 [dependencies]
 wing = { path = ".." }
+garuda-core = { path = "../garuda-core" }
 egui = "0.29"
 eframe = { version = "0.29", default-features = false, features = ["glow"] }
+ureq = "2"
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", features = ["native-activity"] }

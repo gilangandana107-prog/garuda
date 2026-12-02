@@ -1,6 +1,6 @@
 //! Uji logika host Garuda.
 
-use garuda_core::{is_newer, parse_latest_release, raw_script_url};
+use garuda_core::{is_newer, load_script, parse_latest_release, raw_script_url};
 
 #[test]
 fn url_skrip_benar() {
@@ -47,4 +47,25 @@ fn banding_versi() {
     assert!(is_newer("1.0.1", "1.0"));
     assert!(!is_newer("0.1.0", "v0.1.0"));
     assert!(!is_newer("0.1.0", "0.2.0"));
+}
+
+#[test]
+fn skrip_remote_dipakai_bila_berhasil() {
+    let (src, remote) = load_script("http://x/a.wing", |_| Ok("text(\"dari web\")".into()), "lokal");
+    assert_eq!(src, "text(\"dari web\")");
+    assert!(remote);
+}
+
+#[test]
+fn kembali_ke_lokal_bila_fetch_gagal() {
+    let (src, remote) = load_script("http://x/a.wing", |_| Err("offline".into()), "lokal");
+    assert_eq!(src, "lokal");
+    assert!(!remote);
+}
+
+#[test]
+fn sumber_kosong_dianggap_gagal() {
+    let (src, remote) = load_script("http://x/a.wing", |_| Ok("   ".into()), "lokal");
+    assert_eq!(src, "lokal");
+    assert!(!remote);
 }
