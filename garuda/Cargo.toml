@@ -13,13 +13,11 @@ crate-type = ["lib", "cdylib"]
 [dependencies]
 wing = { path = ".." }
 garuda-core = { path = "../garuda-core" }
-egui = "0.29"
+egui = "0.31"
 ureq = "2"
-eframe = { version = "0.29", default-features = false, features = [
-    "glow",
-    "default_fonts",
-    "android-native-activity",
-] }
+# Fitur default tetap menyala (glow, x11/wayland untuk desktop); di Android
+# `android-native-activity` yang dipakai.
+eframe = { version = "0.31", features = ["android-native-activity"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", features = ["native-activity"] }
