@@ -12,9 +12,12 @@ Mesin aplikasi Android berbasis **Rust**, dengan bahasa skrip sendiri: **Wing**.
 | Bagian | Lokasi | Peran |
 |---|---|---|
 | Mesin Wing | `src/` | lexer, parser, interpreter, built-in UI |
+| Logika host | `garuda-core/` | sumber skrip + pemeriksa pembaruan (bebas-GUI, teruji) |
+| Host desktop | `garuda/` | runtime Wing + render egui |
+| Skrip app | `app/main.wing` | program yang diubah tanpa build ulang |
 | Contoh | `examples/hello.wing` | program contoh |
-| Uji | `tests/interp.rs` | uji perilaku mesin |
-| CI | `.github/workflows/ci.yml` | uji + build `.so` Android |
+| Uji | `tests/interp.rs`, `garuda-core/tests/` | uji perilaku mesin & host |
+| CI | `.github/workflows/ci.yml` | uji (Linux+Windows) + build `.so` Android |
 
 ## Bahasa Wing (ringkas)
 

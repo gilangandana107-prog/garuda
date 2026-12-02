@@ -29,7 +29,23 @@ jobs:
       - name: Jalankan contoh
         shell: bash
         run: cargo run -- run examples/hello.wing
-  # Bangun .so Android untuk host Garuda (aarch64 + armv7).
+      - name: Uji host core
+        run: cargo test -p garuda-core --verbose  # Verifikasi host Garuda (egui) ikut terkompilasi di CI.
+  host:
+    name: Host build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Lib GUI (untuk eframe/winit)
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxkbcommon-dev
+      - name: Build workspace
+        run: cargo build --workspace --verbose
+      - name: Uji seluruh crate
+        run: cargo test --workspace --verbose
+
+  # Bangun .so Android untuk host Garuda (aarch64).
   # Wajib karena PC tanpa NDK; runner GitHub menyediakan SDK+NDK.
   android-lib:
     name: Android .so (arm64)

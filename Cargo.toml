@@ -1,3 +1,7 @@
+[workspace]
+members = ["garuda-core", "garuda"]
+resolver = "2"
+
 [package]
 name = "wing"
 version = "0.1.0"
@@ -8,7 +12,7 @@ license = "MIT"
 [lib]
 name = "wing"
 path = "src/lib.rs"
-# `cdylib` -> libwing.so untuk host Android (JNI). `lib` tetap untuk `cargo test`.
+# `cdylib` -> libwing.so untuk host Android. `lib` tetap untuk `cargo test`.
 crate-type = ["lib", "cdylib"]
 
 [[bin]]

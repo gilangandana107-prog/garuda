@@ -1,0 +1,17 @@
+// Aplikasi Garuda (Wing). Ubah berkas ini lalu push — app mengambilnya tanpa
+// build/perbarui ulang.
+
+let counter = 0;
+
+fn view() {
+    return column([
+        text("Garuda"),
+        text("Pencacah: " + str(counter)),
+        row([
+            button("-", fn() { counter = counter - 1; }),
+            button("+", fn() { counter = counter + 1; }),
+        ]),
+    ]);
+}
+
+print("Garuda siap.");
