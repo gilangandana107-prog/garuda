@@ -38,6 +38,15 @@ fn view() {
 - Komentar: `// ...`
 - Built-in: `print`, `str`, `num`, `len`, `text`, `button`, `column`, `row`, `spacer`.
 
+## Alur
+
+```
+ubah app/main.wing  ->  git push  ->  app ambil skrip  ->  UI berubah
+```
+
+Tidak ada build, tidak ada pemasangan ulang. Perubahan **kode program** = skrip;
+perubahan **mesin/host** (jarang) = build APK baru lewat tag rilis.
+
 ## Menjalankan mesin (lokal)
 
 ```
@@ -45,12 +54,19 @@ cargo test
 cargo run -- run examples/hello.wing
 ```
 
-## Build
+## Build & rilis
 
-Seluruh build (uji, `.so` Android, APK) berjalan di **GitHub Actions** — PC
-pengguna tidak perlu NDK/Rust. Lihat `.github/workflows/ci.yml`.
+Seluruh build berjalan di **GitHub Actions** — PC pengguna tidak perlu NDK/Rust.
+
+- Setiap push ke `main`: uji mesin (Linux+Windows), uji host, bangun `.so` +
+  APK (artefak).
+- Push tag `v*` (mis. `git tag v0.1.0 && git push --tags`): APK dilampirkan ke
+  GitHub Release.
 
 ## Status
 
-v0 — mesin inti jalan & teruji. Belum termasuk: pelacakan baris pada kesalahan
-runtime, akses field/objek, dan host Android (menyusul).
+v0 — mesin Wing, host egui (desktop + Android), dan pengambilan skrip dari
+GitHub sudah jalan & teruji. Belum termasuk: pelacakan baris pada kesalahan
+runtime, pembaruan APK otomatis di perangkat (logika pemeriksa versi sudah ada
+di `garuda-core`), dan keystore rilis tetap untuk OTA sebenarnya.
+
