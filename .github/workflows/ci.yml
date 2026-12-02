@@ -29,7 +29,6 @@ jobs:
       - name: Jalankan contoh
         shell: bash
         run: cargo run -- run examples/hello.wing
-
   # Bangun .so Android untuk host Garuda (aarch64 + armv7).
   # Wajib karena PC tanpa NDK; runner GitHub menyediakan SDK+NDK.
   android-lib:
@@ -40,12 +39,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-      - name: NDK
+      - name: Pasang Android SDK + NDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+      - name: Pasang NDK
+        run: sdkmanager --install "ndk;27.0.12077973"
+      - name: Arahkan NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
       - name: cargo-ndk
         run: cargo install cargo-ndk
       - name: Bangun .so
