@@ -161,6 +161,36 @@ impl GarudaApp {
     }
 }
 
+/// Bangun host untuk Android: skrip lokal + pengambilan remote. `OWNER`/`REPO`
+/// harus menunjuk repositori tempat `app/main.wing` di-host.
+pub fn android_app(local_src: &str) -> GarudaApp {
+    const OWNER: &str = "gilangandana107-prog";
+    const REPO: &str = "garuda";
+    const SCRIPT_PATH: &str = "app/main.wing";
+    let url = garuda_core::raw_script_url(OWNER, REPO, SCRIPT_PATH);
+    GarudaApp::with_remote(local_src, url)
+}
+
+/// Titik masuk Android (dipakai `cargo apk`). Di desktop, `main.rs` di pakai.
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: winit::platform::android::activity::AndroidApp) {
+    android_logger::init_once(
+        android_logger::Config::default().with_max_level(log::LevelFilter::Info),
+    );
+    // Skrip lokal sebagai cadangan; idealnya disertakan sebagai aset APK.
+    let local = include_str!("../../app/main.wing");
+    let options = eframe::NativeOptions {
+        android_app: Some(app),
+        ..Default::default()
+    };
+    let _ = eframe::run_native(
+        "Garuda",
+        options,
+        Box::new(|_cc| Ok(Box::new(android_app(local)))),
+    );
+}
+
 impl eframe::App for GarudaApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_fetch();

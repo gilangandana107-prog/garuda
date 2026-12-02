@@ -5,14 +5,34 @@ edition = "2021"
 description = "Host Android Garuda: runtime Wing + UI egui"
 license = "MIT"
 
+[lib]
+name = "garuda"
+# `cdylib` -> libgaruda.so untuk APK Android; `lib` untuk `main.rs` desktop.
+crate-type = ["lib", "cdylib"]
+
 [dependencies]
 wing = { path = ".." }
 garuda-core = { path = "../garuda-core" }
 egui = "0.29"
-eframe = { version = "0.29", default-features = false, features = ["glow"] }
 ureq = "2"
+eframe = { version = "0.29", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "android-native-activity",
+] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", features = ["native-activity"] }
 android_logger = "0.14"
 log = "0.4"
+winit = "0.30"
+
+# Dipakai `cargo apk` untuk menghasilkan AndroidManifest + paket APK.
+[package.metadata.android]
+package = "com.garuda.app"
+label = "Garuda"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
